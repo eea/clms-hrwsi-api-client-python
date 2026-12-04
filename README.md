@@ -48,7 +48,7 @@ This script allows to easily download HR-WSI products over the EEA38+UK area:
 + HRWL_LAEA_010: High Resolution Water Layer in 100m
 
 #### Auxiliary products: available only through this script or upon request to the CLMS service desk
-+ WLRA_LAEA_010: Water Layer Rolling Archive (monthly binary water masks in 10m in the LAEA projection grid)
++ WLRA: Water Layer Rolling Archive (monthly binary water masks in 10m in the LAEA projection grid)
 
 
 Visit the CLMS portal [www.land.copernicus.eu](https://land.copernicus.eu/) for more details on the products (documentation, production or dissemination updates).
