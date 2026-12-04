@@ -95,7 +95,8 @@ class HRWSIRequest(object):
     LIST_YEARLY = ["SP_S2", "SP_S2_LAEA_020", "SP_S2_LAEA_100",
                    "SP_S1S2","SP_S1S2_LAEA_060", "SP_S1S2_LAEA_100",
                    "WCD","WCD_LAEA_010", "WCD_LAEA_100",
-                   "ICD", "ICD_LAEA_020", "ICD_LAEA_100"]
+                   "ICD", "ICD_LAEA_020", "ICD_LAEA_100",
+                   "WLRA"]
 
     #LIST OF MULTIYEARLY PRODUCT TYPES
     LIST_MULTIYEARLY = ["HRWL","HRWL_LAEA_010", "HRWL_LAEA_100"]
@@ -132,7 +133,7 @@ class HRWSIRequest(object):
                 os.path.dirname(__file__))),
         'LAEA_tiles.gpkg')
 
-    # parameter : HRWSI product type FSC|SWS|GFSC|WDS|WIC_S1|WIC_S2|WIC_S1S2|CC|SP_S2|SP_S1S2|ICD|WCD|HRWL or SP_S2_LAEA_020|SP_S2_LAEA_100|SP_S1S2_LAEA_060|SP_S1S2_LAEA_100|ICD_LAEA_020|ICD_LAEA_100|WCD_LAEA_010|WCD_LAEA_100|HRWL_LAEA_010|HRWL_LAEA_100.
+    # parameter : HRWSI product type FSC|SWS|GFSC|WDS|WIC_S1|WIC_S2|WIC_S1S2|CC|SP_S2|SP_S1S2|ICD|WCD|HRWL or SP_S2_LAEA_020|SP_S2_LAEA_100|SP_S1S2_LAEA_060|SP_S1S2_LAEA_100|ICD_LAEA_020|ICD_LAEA_100|WCD_LAEA_010|WCD_LAEA_100|HRWL_LAEA_010|HRWL_LAEA_100|WLRA.
     PRODUCT_TYPE = 'productType'
 
     def __init__(self, outputPath):
@@ -166,8 +167,13 @@ class HRWSIRequest(object):
             '''
             mgrs_tiling = True
 
-            if any("LAEA" in product for product in product_type):
-                if not all("LAEA" in product for product in product_type):
+            # Force WLRA product type to LAEA.
+            product_type_reformat = [
+                f"{x}_LAEA_010" if ("WLRA" in x and "_LAEA" not in x) else x
+                for x in product_type]
+    
+            if any("LAEA" in product for product in product_type_reformat):
+                if not all("LAEA" in product for product in product_type_reformat):
                     logging.error(f"-productType : all requested products should be in either LAEA or UTM tiling.")
                     sys.exit("-2")
                 mgrs_tiling = False
@@ -528,6 +534,7 @@ class HRWSIRequest(object):
 def main():
     parser = argparse.ArgumentParser(description="""This script provides query and download capabilities for the HR-WSI products, there are three possible modes of execution (query|query_and_download|download) and three possible mode of selection (tiles|wkt|vector), see example usages below:\n
     > python s3_hrwsi_downloader.py output_folder -query -productType FSC WIC_S2 -tiles T31TCH T30TYN -dateStart 2025-02-01 -dateEnd 2025-02-15\n
+    > python s3_hrwsi_downloader.py output_folder -query -productType WLRA -tiles E42N27 -dateStart 2025-01-01 -dateEnd 2025-10-31\n
     > python s3_hrwsi_downloader.py output_folder -query_and_download -productType GFSC -wkt "POLYGON ((704922.894694 4756709.422481, 920001.318865 4729607.8903, 704922.894694 4756709.422481))" -epsg 32630 -dateStart 2025-02-01 -dateEnd 2025-02-15\n
     > python s3_hrwsi_downloader.py output_folder -query_and_download -productType SWS -vector path/to/vector/file.shp -dateStart 2025-02-15 -dateEnd 2025-03-15\n
     > python s3_hrwsi_downloader.py output_folder -download -query_file output_folder/query_file.txt\n""", formatter_class=argparse.RawTextHelpFormatter)
@@ -550,7 +557,7 @@ def main():
     # Parameters used to define a query, to use a query generated through the HR-WSI finder or to build a new one
     group_query = parser.add_argument_group("query_params", "mandatory parameters for query and query_and_download modes")
     group_query.add_argument("-epsg", type=str, help="Projection system ID. Mandatory if -wkt given. ex: 4326 or 32631")
-    group_query.add_argument("-productType", type=str, nargs='+', help="One or more product type (separated by spaces) among FSC|SWS|GFSC|WDS|WIC_S1|WIC_S2|WIC_S1S2|CC|SP_S2|SP_S1S2|ICD|WCD|HRWL or among SP_S2_LAEA_020|SP_S2_LAEA_100|SP_S1S2_LAEA_060|SP_S1S2_LAEA_100|ICD_LAEA_020|ICD_LAEA_100|WCD_LAEA_010|WCD_LAEA_100|HRWL_LAEA_010|HRWL_LAEA_100")
+    group_query.add_argument("-productType", type=str, nargs='+', help="One or more product type (separated by spaces) among FSC|SWS|GFSC|WDS|WIC_S1|WIC_S2|WIC_S1S2|CC|SP_S2|SP_S1S2|ICD|WCD|HRWL or among SP_S2_LAEA_020|SP_S2_LAEA_100|SP_S1S2_LAEA_060|SP_S1S2_LAEA_100|ICD_LAEA_020|ICD_LAEA_100|WCD_LAEA_010|WCD_LAEA_100|HRWL_LAEA_010|HRWL_LAEA_100|WLRA")
     group_query.add_argument("-dateStart", type=str, help="start date of the search window. Observation date. Format YYYY-MM-DD.")
     group_query.add_argument("-dateEnd", type=str, help="end date of the search window. Observation date. Format YYYY-MM-DD.")
 
