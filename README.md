@@ -1,5 +1,17 @@
 # Python client for accessing the Copernicus Land Monitoring Service - High Resolution Water, Snow & Ice (HR-WSI) products
 
+**⚠️ Warning – Unofficial access method**\
+This Python script is not an official means of accessing Copernicus HR-WSI data.
+**The official way to access Copernicus data is through the Copernicus Data Space Ecosystem (CDSE) website: https://dataspace.copernicus.eu/** 
++ **Browser** (visualise, search, download): https://browser.dataspace.copernicus.eu/
++ **Odata API** documentation (search, download): https://documentation.dataspace.copernicus.eu/APIs/OData.html 
++ To download data, you will need to create an account on the CDSE interface.
+
+The CDSE platform provides a **long-term, officially maintained and user-friendly interface** for accessing Copernicus data. It should therefore be considered the primary and most reliable access point for HR-WSI data. **Users are encouraged to use the official CDSE platform whenever possible.**
+
+**NB:** AWIC ice data remain only reachable through the Python client https://github.com/eea/clms-hrwsi-api-client-python-awic.\
+*******************
+
 ## Description
 Python client for accessing the Copernicus Land Monitoring Service HR-WSI data by means of the S3 AWS tools. 
 
@@ -20,7 +32,26 @@ This script allows to easily download HR-WSI products over the EEA38+UK area:
 + ICD: Ice Cover Duration
 + WCD: Water Cover Duration
 
-Visit the CLMS portal land.copernicus.eu for more details on the products (documentation, production or dissemination updates).
+#### Multi-yearly products (reference years 2021)
++ HRWL: High Resolution Water Layer
+
+#### The yearly and multi-yearly products are also available in the Lambert Azimuthal Equal-Area (LAEA) projection grid.
++ SP_S2_LAEA_020: Sentinel-2 Snow Phenology in 20m
++ SP_S2_LAEA_100: Sentinel-2 Snow Phenology in 100m
++ SP_S1S2_LAEA_060: Sentinel-1&2 Snow Phenology in 60m
++ SP_S1S2_LAEA_100: Sentinel-1&2 Snow Phenology in 100m
++ ICD_LAEA_020: Ice Cover Duration in 20m
++ ICD_LAEA_100: Ice Cover Duration in 100m
++ WCD_LAEA_010: Water Cover Duration in 10m
++ WCD_LAEA_100: Water Cover Duration in 10m
++ HRWL_LAEA_010: High Resolution Water Layer in 10m
++ HRWL_LAEA_010: High Resolution Water Layer in 100m
+
+#### Auxiliary products: available only through this script or upon request to the CLMS service desk
++ WLRA: Water Layer Rolling Archive (monthly binary water masks in 10m in the LAEA projection grid)
+
+
+Visit the CLMS portal [www.land.copernicus.eu](https://land.copernicus.eu/) for more details on the products (documentation, production or dissemination updates).
 
 This client allows to reach all the available pan-European HR-WSI products, apart from the AWIC ice data which is reachable through the Python client https://github.com/eea/clms-hrwsi-api-client-python-awic. 
 
@@ -57,11 +88,11 @@ The input arguments are:
 #### The mode of selection (can only pick one):
 -wkt: Well Known Text (between \"\") describing either a polygon (ex: _\"POLYGON ((1 1,5 1,5 5,1 5,1 1))\"_ ) or a multi polygon (ex: _\"MULTIPOLYGON (((1 1,5 1,5 5,1 5,1 1),(2 2,2 3,3 3,3 2,2 2)),((6 3,9 2,9 4,6 3)))\")_. For example, WKT can be created online using such a tool: https://wktmap.com/.\
 -vector: Vector file containing a 2D vector layer (polygon or multipolygon). Can be `.shp`, `.geosjson`, `.gpkg`, `.kml`. Must include a projection system.\
--tiles: one or more tile identifiers defining the product locations on the Military Grid Reference System (MGRS) grid used for HR-WSI products. Format _T##XXX_ or _##XXX_. More details below.
+-tiles: one or more tile identifiers defining the product locations, either on the Military Grid Reference System (MGRS) grid used for Sentinel-2 products (format T##XXX or ##XXX. Example: T31TCH 28WET) or on the Lambert Azimuthal Equal-Area (LAEA) projection grid (format E##N##. Example: E34N22). More details below.
 
 #### The query parameters:
 -epsg: projection system ID. Mandatory if -wkt given. Ex: 4326, 3035 or 32631\
--productType: one or more product types\
+-productType: one or more product types. All requested products should be in either LAEA or UTM/MGRS tiling.\
 -dateStart: start date of the search window. Format _YYYY-MM-DD_.\
 -dateEnd: end date of the search window. Format _YYYY-MM-DD_.
 
@@ -73,6 +104,7 @@ The script comes with a vector file _MGRS_tiles.gpkg_ containing all the MGRS ti
 More information on the tiling system can be found at https://hls.gsfc.nasa.gov/products-description/tiling-system/. 
 This `.gpkg` file is necessary to dispense the user from knowing the tiling nomenclature, and must be present in the same directory as the Python script. 
 However, its presence is not necessary if the script is used solely to download products from a predefined list, or if the user manually provides the tile identifiers as input.
+In a similar way, the script comes with a vector file _LAEA_tiles.gpkg_ containing all the LAEA tiles used in the HR-WSI production. The tiles are provided in the EPSG:3035 coordinate reference system. HR-WSI raster data follows the same tiling convention.
 
 ### Download threshold
 The download is limited to 500 products per run.
